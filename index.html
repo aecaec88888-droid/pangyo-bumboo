@@ -1,18 +1,63 @@
 <!DOCTYPE html>
-<html>
+<html lang="ko">
 <head>
-    <title>판교 범부</title>
+    <meta charset="UTF-8">
+    <title>🌳 판교 범부 - 실시간 피드</title>
+    <script src="https://www.gstatic.com/firebasejs/9.15.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.15.0/firebase-firestore-compat.js"></script>
     <style>
-        body { font-family: sans-serif; text-align: center; padding: 50px; background-color: #f0f2f5; }
-        .card { background: white; padding: 20px; border-radius: 15px; shadow: 0 2px 4px rgba(0,0,0,0.1); display: inline-block; }
-        h1 { color: #1a73e8; }
+        body { font-family: 'Apple SD Gothic Neo', sans-serif; background: #f0f2f5; margin: 0; padding: 20px; display: flex; justify-content: center; }
+        .container { width: 100%; max-width: 500px; }
+        .header { text-align: center; margin-bottom: 30px; }
+        .input-box { background: white; padding: 20px; border-radius: 15px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); margin-bottom: 20px; }
+        input, textarea { width: 100%; border: 1px solid #ddd; border-radius: 8px; padding: 12px; margin-bottom: 10px; box-sizing: border-box; font-size: 16px; }
+        button { width: 100%; padding: 12px; background: #1a73e8; color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; }
+        .post-card { background: white; padding: 15px; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin-bottom: 15px; }
+        .nickname { font-weight: bold; color: #555; font-size: 14px; margin-bottom: 5px; }
     </style>
 </head>
 <body>
-    <div class="card">
-        <h1>🌳 판교 범부</h1>
-        <p>공사 중입니다... 곧 만나요!</p>
-        <p>평범한 우리들의 판교 이야기</p>
+    <div class="container">
+        <div class="header"><h1>🌳 판교 범부</h1><p>오늘 하루는 어떠셨나요?</p></div>
+        <div class="input-box">
+            <input type="text" id="nickname" placeholder="익명 닉네임">
+            <textarea id="content" rows="3" placeholder="판교의 일상을 공유해주세요."></textarea>
+            <button onclick="savePost()">범부의 한마디 올리기</button>
+        </div>
+        <div id="feed"></div>
     </div>
+    <script>
+        //const firebaseConfig = {
+  apiKey: "AIzaSyBwTFmJEUyaVQkez-tK9KE9Wuk5FBKmTnM",
+  authDomain: "pangyo-bumboo.firebaseapp.com",
+  projectId: "pangyo-bumboo",
+  storageBucket: "pangyo-bumboo.firebasestorage.app",
+  messagingSenderId: "203297836940",
+  appId: "1:203297836940:web:fa749f2b47b5d91db790a9",
+  measurementId: "G-CP03YQSCX9"
+};
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+
+        function savePost() {
+            const nick = document.getElementById('nickname').value;
+            const text = document.getElementById('content').value;
+            if(!nick || !text) return alert("내용을 입력해주세요!");
+            db.collection("posts").add({
+                nickname: nick,
+                content: text,
+                createdAt: firebase.firestore.FieldValue.serverTimestamp()
+            }).then(() => { document.getElementById('content').value = ""; });
+        }
+
+        db.collection("posts").orderBy("createdAt", "desc").onSnapshot((snapshot) => {
+            const feed = document.getElementById('feed');
+            feed.innerHTML = "";
+            snapshot.forEach((doc) => {
+                const data = doc.data();
+                feed.innerHTML += `<div class="post-card"><div class="nickname">${data.nickname}</div><div>${data.content}</div></div>`;
+            });
+        });
+    </script>
 </body>
 </html>
